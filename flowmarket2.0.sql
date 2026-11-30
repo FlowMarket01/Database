@@ -172,3 +172,25 @@ INSERT INTO leitura (fk_sensor, valor_leitura, data_leitura) VALUES
 (5, 0, '2026-06-01 09:15:00'),
 (6, 0, '2026-06-01 09:20:00'),
 (6, 1, '2026-06-01 09:25:00');
+
+CREATE VIEW  vw_kpi_caixa_cheio AS
+SELECT
+	c.id_caixa,
+    c.descricao
+FROM caixa AS c
+	JOIN sensor	AS s
+		ON c.id_caixa = s.fk_caixa
+	JOIN regiao_fila AS rf
+		ON s.fk_regiao_fila = rf.id_regiao
+	JOIN leitura as l
+		ON l.fk_sensor = s.id_sensor
+WHERE l.data_leitura = (
+        SELECT MAX(l2.data_leitura)
+        FROM leitura AS l2
+        WHERE l2.fk_sensor = s.id_sensor
+    ) AND l.valor_leitura = 1
+GROUP BY
+	c.id_caixa,
+	c.descricao
+HAVING
+	COUNT(DISTINCT s.fk_regiao_fila) = 3;
