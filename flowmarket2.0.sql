@@ -1,3 +1,4 @@
+drop database flowmarket;
 CREATE DATABASE flowmarket;
 USE flowmarket;
 
@@ -194,3 +195,23 @@ GROUP BY
 	c.descricao
 HAVING
 	COUNT(DISTINCT s.fk_regiao_fila) = 3;
+    
+CREATE VIEW listarMinutosCheio24h AS
+
+SELECT
+            caixa.id_caixa AS idCaixa,
+            caixa.descricao AS identificacao,
+            mercado.nome_fantasia AS mercado,
+            IFNULL(SUM(alerta.duracao), 0) AS minutosFilaCheia
+        FROM mercado
+            JOIN caixa
+                ON caixa.fk_mercado = mercado.id_mercado
+            LEFT JOIN alerta
+                ON alerta.fk_caixa = caixa.id_caixa
+                AND alerta.fk_mercado = caixa.fk_mercado
+                AND DATEDIFF(CURDATE(), alerta.data_alerta) BETWEEN 0 AND 1
+        GROUP BY caixa.id_caixa, caixa.descricao, mercado.nome_fantasia
+        ORDER BY minutosFilaCheia DESC, caixa.id_caixa;
+;
+
+select * from listarMinutosCheio24h
