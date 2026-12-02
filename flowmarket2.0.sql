@@ -215,3 +215,65 @@ SELECT
 ;
 
 select * from listarMinutosCheio24h
+
+CREATE VIEW vw_kpi_minutos_cheio AS
+SELECT
+    usuario.email AS email,
+    IFNULL(SUM(CASE
+        WHEN TIMESTAMPDIFF(DAY, alerta.data_alerta, DATE(NOW())) BETWEEN 0 AND 29 THEN alerta.duracao
+    END), 0) AS minutosAtual,
+    IFNULL(SUM(CASE
+        WHEN TIMESTAMPDIFF(DAY, alerta.data_alerta, DATE(NOW())) BETWEEN 30 AND 59 THEN alerta.duracao
+    END), 0) AS minutosAnterior
+FROM usuario
+    LEFT JOIN mercado
+        ON mercado.fk_usuario = usuario.id_usuario
+    LEFT JOIN alerta
+        ON alerta.fk_mercado = mercado.id_mercado
+GROUP BY usuario.email;
+
+select * from vw_kpi_minutos_cheio;
+
+
+CREATE OR REPLACE VIEW vw_kpi_minutos_por_caixa AS
+SELECT
+    usuario.email AS email,
+    caixa.id_caixa AS idCaixa,
+    caixa.descricao AS caixa,
+    SUM(alerta.duracao) AS minutos,
+    COUNT(DISTINCT alerta.data_alerta) AS diasComRegistro
+FROM usuario
+    JOIN mercado
+        ON mercado.fk_usuario = usuario.id_usuario
+    JOIN alerta
+        ON alerta.fk_mercado = mercado.id_mercado
+    JOIN caixa
+        ON caixa.id_caixa = alerta.fk_caixa
+        AND caixa.fk_mercado = alerta.fk_mercado
+WHERE TIMESTAMPDIFF(DAY, alerta.data_alerta, DATE(NOW())) BETWEEN 0 AND 29
+GROUP BY usuario.email, caixa.id_caixa, caixa.descricao;
+
+select * from vw_kpi_minutos_por_caixa;
+
+/*view do gráfico de linha - dash caixa*/
+
+CREATE OR REPLACE VIEW vw_kpi_minutos_cheio AS
+SELECT
+    usuario.email AS email,
+    IFNULL(SUM(CASE
+        WHEN TIMESTAMPDIFF(DAY, alerta.data_alerta, DATE(NOW())) BETWEEN 0 AND 29 THEN alerta.duracao
+    END), 0) AS minutosAtual,
+    IFNULL(SUM(CASE
+        WHEN TIMESTAMPDIFF(DAY, alerta.data_alerta, DATE(NOW())) BETWEEN 30 AND 59 THEN alerta.duracao
+    END), 0) AS minutosAnterior
+FROM usuario
+    LEFT JOIN mercado
+        ON mercado.fk_usuario = usuario.id_usuario
+    LEFT JOIN alerta
+        ON alerta.fk_mercado = mercado.id_mercado
+GROUP BY usuario.email;
+
+select * from vw_kpi_minutos_cheio;
+
+
+
