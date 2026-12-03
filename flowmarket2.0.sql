@@ -200,8 +200,6 @@ HAVING
 -- kpi: impacto financeiro estimado - dashboard 24 horas
 CREATE VIEW vw_kpi_impacto_estimado AS
 SELECT
-    dados.id_mercado,
-    dados.nome_fantasia,
     dados.email,
     dados.porte_mercado,
     dados.qtd_caixas_cheio,
@@ -230,7 +228,6 @@ FROM (
         ON c.fk_mercado = m.id_mercado
     LEFT JOIN vw_kpi_caixa_cheio AS k
         ON k.id_caixa = c.id_caixa
-        AND k.email = u.email
     GROUP BY
         m.id_mercado,
         m.nome_fantasia,
