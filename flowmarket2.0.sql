@@ -150,7 +150,16 @@ INSERT INTO sensor (identificacao, fk_status_sensor, fk_regiao_fila, fk_caixa, f
 ("Sensor Caixa 1 - 3", 1, 3, 1, 1),
 ("Sensor Caixa 2 - 1", 3, 1, 2, 1),
 ("Sensor Caixa 2 - 2", 1, 2, 2, 1),
-("Sensor Caixa 2 - 3", 1, 3, 2, 1);
+("Sensor Caixa 2 - 3", 1, 3, 2, 1),
+("Sensor Caixa 3 - 1", 1, 1, 3, 1),
+("Sensor Caixa 3 - 2", 1, 2, 3, 1),
+("Sensor Caixa 3 - 3", 1, 3, 3, 1),
+("Sensor Caixa 4 - 1", 3, 1, 4, 1),
+("Sensor Caixa 4 - 2", 1, 2, 4, 1),
+("Sensor Caixa 4 - 3", 1, 3, 4, 1),
+("Sensor Caixa 5 - 1", 3, 1, 5, 1),
+("Sensor Caixa 5 - 2", 1, 2, 5, 1),
+("Sensor Caixa 5 - 3", 1, 3, 5, 1);
 
 INSERT INTO alerta (fk_caixa, fk_mercado, data_alerta, duracao) VALUES
 (1, 1, DEFAULT, 5),
