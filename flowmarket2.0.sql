@@ -176,39 +176,55 @@ INSERT INTO leitura (fk_sensor, valor_leitura, data_leitura) VALUES
 
 -- kpi: quantidade de caixas cheios - dashboard 24 horas
 
-CREATE OR REPLACE VIEW vw_kpi_caixa_cheio AS
-SELECT
-    c.id_caixa,
-    c.fk_mercado,
-    c.descricao,
-    u.email,
-    COUNT(c.id_caixa) as qtd_caixas
-FROM caixa AS c
-LEFT JOIN mercado AS m
-    ON c.fk_mercado = m.id_mercado
-LEFT JOIN usuario AS u
-    ON m.fk_usuario = u.id_usuario
-LEFT JOIN sensor AS s
-    ON c.id_caixa = s.fk_caixa
-    AND c.fk_mercado = s.fk_mercado
-LEFT JOIN regiao_fila AS rf
-    ON s.fk_regiao_fila = rf.id_regiao
-LEFT JOIN leitura AS l
-    ON l.fk_sensor = s.id_sensor
-WHERE
-    l.data_leitura = (
-        SELECT MAX(l2.data_leitura)
-        FROM leitura AS l2
-        WHERE l2.fk_sensor = s.id_sensor
-    )
-    AND l.valor_leitura = 1
-    AND l.data_leitura >= NOW() - INTERVAL 24 HOUR
-GROUP BY c.id_caixa, c.fk_mercado, c.descricao, u.email
-HAVING COUNT(DISTINCT s.fk_regiao_fila) = 3;
-    
-    
--- kpi: impacto financeiro estimado - dashboard 24 horas
 
+CREATE OR REPLACE VIEW vw_kpi_caixa_cheio AS
+
+SELECT
+    u.email,
+    COUNT(DISTINCT c.id_caixa, c.fk_mercado) AS total_caixas,
+    COALESCE(cc.qtd_caixas_cheias, 0) AS qtd_caixas_cheias
+FROM usuario AS u
+LEFT JOIN mercado AS m
+    ON m.fk_usuario = u.id_usuario
+LEFT JOIN caixa AS c
+    ON c.fk_mercado = m.id_mercado
+LEFT JOIN (
+    SELECT
+        m.fk_usuario,
+        COUNT(*) AS qtd_caixas_cheias
+    FROM (
+        SELECT
+            c.id_caixa,
+            c.fk_mercado
+        FROM caixa AS c
+        JOIN sensor AS s
+            ON c.id_caixa = s.fk_caixa
+            AND c.fk_mercado = s.fk_mercado
+        JOIN leitura AS l
+            ON l.fk_sensor = s.id_sensor
+        WHERE
+            l.data_leitura = (
+                SELECT MAX(l2.data_leitura)
+                FROM leitura AS l2
+                WHERE l2.fk_sensor = s.id_sensor
+            )
+            AND l.valor_leitura = 1
+            AND l.data_leitura >= NOW() - INTERVAL 24 HOUR
+        GROUP BY
+            c.id_caixa,
+            c.fk_mercado
+        HAVING
+            COUNT(DISTINCT s.fk_regiao_fila) = 3
+    ) AS caixas_cheias
+    JOIN mercado AS m
+        ON caixas_cheias.fk_mercado = m.id_mercado
+    GROUP BY m.fk_usuario
+) AS cc
+    ON cc.fk_usuario = u.id_usuario
+GROUP BY u.id_usuario, u.email, cc.qtd_caixas_cheias;
+
+
+-- kpi: impacto financeiro estimado - dashboard 24 horas
 CREATE OR REPLACE VIEW vw_kpi_impacto_estimado AS
 SELECT
     m.id_mercado,
