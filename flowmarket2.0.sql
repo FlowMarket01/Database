@@ -1,4 +1,3 @@
-drop database flowmarket;
 CREATE DATABASE flowmarket;
 USE flowmarket;
 
