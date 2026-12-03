@@ -98,11 +98,11 @@ INSERT INTO mercado (cnpj, nome_fantasia, razao_social, fk_usuario, fk_porte_mer
 
 
 INSERT INTO caixa (fk_mercado, descricao) VALUES
-(1, 'caixa-1'),
-(1, 'caixa-2'),
-(1, 'caixa-3'),
-(1, 'caixa-4'),
-(1, 'caixa-5'),
+(1, 'Caixa 1'),
+(1, 'Caixa 2'),
+(1, 'Caixa 3'),
+(1, 'Caixa 4'),
+(1, 'Caixa 5'),
 
 (2, 'caixa-1 frente de loja'),
 (2, 'caixa-2 frente de loja'),
