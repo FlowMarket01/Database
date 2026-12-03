@@ -1,3 +1,4 @@
+drop database flowmarket;
 CREATE DATABASE flowmarket;
 USE flowmarket;
 
@@ -16,7 +17,7 @@ nome VARCHAR(45) NOT NULL
 
 CREATE TABLE mercado(
 id_mercado INT PRIMARY KEY AUTO_INCREMENT,
-cnpj CHAR(14) NOT NULL,
+cnpj CHAR(14) NOT NULL unique,
 razao_social VARCHAR(200) NOT NULL,
 nome_fantasia VARCHAR(100),
 fk_porte_mercado INT,
