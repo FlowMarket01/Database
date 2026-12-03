@@ -175,42 +175,45 @@ INSERT INTO leitura (fk_sensor, valor_leitura, data_leitura) VALUES
 
 
 -- kpi: quantidade de caixas cheios - dashboard 24 horas
+
 CREATE OR REPLACE VIEW vw_kpi_caixa_cheio AS
 SELECT
-	c.id_caixa,
+    c.id_caixa,
+    c.fk_mercado,
     c.descricao,
     u.email
 FROM caixa AS c
-	JOIN mercado as m
-		ON c.fk_mercado = m.id_mercado
-	JOIN usuario as u
-		ON m.fk_usuario - u.id_usuario
-	JOIN sensor	AS s
-		ON c.id_caixa = s.fk_caixa
-	JOIN regiao_fila AS rf
-		ON s.fk_regiao_fila = rf.id_regiao
-	JOIN leitura as l
-		ON l.fk_sensor = s.id_sensor
-WHERE l.data_leitura = (
+JOIN mercado AS m
+    ON c.fk_mercado = m.id_mercado
+JOIN usuario AS u
+    ON m.fk_usuario = u.id_usuario
+JOIN sensor AS s
+    ON c.id_caixa = s.fk_caixa
+    AND c.fk_mercado = s.fk_mercado
+JOIN regiao_fila AS rf
+    ON s.fk_regiao_fila = rf.id_regiao
+JOIN leitura AS l
+    ON l.fk_sensor = s.id_sensor
+WHERE
+    l.data_leitura = (
         SELECT MAX(l2.data_leitura)
         FROM leitura AS l2
         WHERE l2.fk_sensor = s.id_sensor
-    ) AND l.valor_leitura = 1
-GROUP BY
-	c.id_caixa,
-	c.descricao,
-    u.email
-HAVING
-	COUNT(DISTINCT s.fk_regiao_fila) = 3;
+    )
+    AND l.valor_leitura = 1
+    AND l.data_leitura >= NOW() - INTERVAL 24 HOUR
+GROUP BY c.id_caixa, c.fk_mercado, c.descricao, u.email
+HAVING COUNT(DISTINCT s.fk_regiao_fila) = 3;
     
     
 -- kpi: impacto financeiro estimado - dashboard 24 horas
+
 CREATE OR REPLACE VIEW vw_kpi_impacto_estimado AS
 SELECT
     m.id_mercado,
     u.email,
     pm.nome AS porte_mercado,
-    COUNT(a.id_alerta) AS qtd_ocorrencias,
+    COALESCE(a.qtd_ocorrencias, 0) AS qtd_ocorrencias,
     CASE
         WHEN pm.nome = 'Grande' THEN 80.30
         WHEN pm.nome = 'Médio' THEN 69.10
@@ -225,25 +228,38 @@ SELECT
             ELSE 0
         END, 2
     ) AS perda_por_ocorrencia,
-    ROUND(COUNT(a.id_alerta) *
+    ROUND(
+        COALESCE(a.qtd_ocorrencias, 0) *
         CASE
             WHEN pm.nome = 'Grande' THEN 80.30 * 0.10
             WHEN pm.nome = 'Médio' THEN 69.10 * 0.10
             WHEN pm.nome = 'Pequeno' THEN 57.90 * 0.10
             ELSE 0
-        END, 2) AS impacto_financeiro_estimado
+        END, 2
+    ) AS impacto_financeiro_estimado
 FROM mercado AS m
 JOIN usuario AS u
     ON m.fk_usuario = u.id_usuario
 JOIN porte_mercado AS pm
     ON m.fk_porte_mercado = pm.id_porte
-LEFT JOIN alerta AS a
-    ON a.fk_mercado = m.id_mercado
-    AND a.data_alerta >= NOW() - INTERVAL 24 HOUR
-GROUP BY
-    m.id_mercado,
-    u.email,
-    pm.nome;
+LEFT JOIN (
+    SELECT
+        fk_mercado,
+        COUNT(*) AS qtd_ocorrencias
+    FROM (
+        SELECT
+            fk_mercado,
+            fk_caixa,
+            FLOOR(UNIX_TIMESTAMP(data_alerta) / 300)
+                AS intervalo_5min
+        FROM alerta
+        WHERE data_alerta >= NOW() - INTERVAL 24 HOUR
+        GROUP BY fk_mercado, fk_caixa, FLOOR(UNIX_TIMESTAMP(data_alerta) / 300)
+    ) AS alertas_5min
+    GROUP BY fk_mercado
+) AS a
+    ON a.fk_mercado = m.id_mercado;
+
     
 CREATE VIEW listarMinutosCheio24h AS
 
