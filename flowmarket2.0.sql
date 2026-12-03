@@ -181,18 +181,19 @@ SELECT
     c.id_caixa,
     c.fk_mercado,
     c.descricao,
-    u.email
+    u.email,
+    COUNT(c.id_caixa) as qtd_caixas
 FROM caixa AS c
-JOIN mercado AS m
+LEFT JOIN mercado AS m
     ON c.fk_mercado = m.id_mercado
-JOIN usuario AS u
+LEFT JOIN usuario AS u
     ON m.fk_usuario = u.id_usuario
-JOIN sensor AS s
+LEFT JOIN sensor AS s
     ON c.id_caixa = s.fk_caixa
     AND c.fk_mercado = s.fk_mercado
-JOIN regiao_fila AS rf
+LEFT JOIN regiao_fila AS rf
     ON s.fk_regiao_fila = rf.id_regiao
-JOIN leitura AS l
+LEFT JOIN leitura AS l
     ON l.fk_sensor = s.id_sensor
 WHERE
     l.data_leitura = (
@@ -373,3 +374,5 @@ JOIN alerta ON fk_caixa = caixa.id_caixa
 GROUP BY caixa.fk_mercado, caixa.descricao, DATE(data_alerta)
 ORDER BY data_alerta DESC, caixa.descricao, SUM(duracao)
 LIMIT 30;
+
+select * from caixa where fk_mercado =1;
