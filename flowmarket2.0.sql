@@ -76,12 +76,12 @@ FOREIGN KEY (fk_sensor) REFERENCES sensor(id_sensor)
 
 
 INSERT INTO usuario(nome_completo, email, senha, telefone) VALUES 
-("Antônio Cortez","antonio.cortez@gmail.com","jpnk_756d@13","55-07832154"),
-("Maria das Graças","maria.graca1967@gmail.com","bssrhwf%4vf","55-18467308"),
-("Gabriel Gomes","Gab_gomes@gmail.com","K#7xN!2wQ$9zL&4vM*1pB%8sT@5jF(","11-75090725"),
-("Gustavo Almeida de Oliveira","Gustavo7_oliv@outlook.com","pR9$mX2!vK7*bZ5&qW1#fN4@tY8%jL_","11-27864321"),
-("Ricardo da Silva Brito","Ricardo_silva@gmail.com","7zQ#2wN!9mX$4vL&1pB*8sT@5jF(3kX","19-13452750"),
-("Giovanni vannuchi","Giovanni_vannuchi@gmail.com","tY8%jL6pQ9#mX2!vK7*bZ5&qW1$fN4@","55-07832153"); 
+("Antônio Cortez","antonio.cortez@gmail.com",SHA2("ANto@20@", 512),"55-07832154"),
+("Maria das Graças","maria.graca1967@gmail.com", SHA2("MAgr!55!", 512),"55-18467308"),
+("Gabriel Gomes","Gab_gomes@gmail.com",SHA2("GAgo#33#", 512),"11-75090725"),
+("Gustavo Almeida de Oliveira","Gustavo7_oliv@outlook.com",SHA2("GustA11!!", 512),"11-27864321"),
+("Ricardo da Silva Brito","Ricardo_silva@gmail.com",SHA2("RicSil@12@", 512),"19-13452750"),
+("Giovanni vannuchi","Giovanni_vannuchi@gmail.com",SHA2("GioV@99@", 512),"55-07832153"); 
 
 INSERT INTO porte_mercado(nome) VALUES 
 ("Grande"),
