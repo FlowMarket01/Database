@@ -174,6 +174,8 @@ INSERT INTO leitura (fk_sensor, valor_leitura, data_leitura) VALUES
 (6, 0, '2026-06-01 09:20:00'),
 (6, 1, '2026-06-01 09:25:00');
 
+
+-- kpi: quantidade de caixas cheios - dashboard 24 horas
 CREATE VIEW  vw_kpi_caixa_cheio AS
 SELECT
 	c.id_caixa,
@@ -196,6 +198,47 @@ GROUP BY
 HAVING
 	COUNT(DISTINCT s.fk_regiao_fila) = 3;
     
+-- kpi: impacto financeiro estimado - dashboard 24 horas
+CREATE VIEW vw_kpi_impacto_estimado AS
+SELECT
+    dados.id_mercado,
+    dados.nome_fantasia,
+    dados.email,
+    dados.porte_mercado,
+    dados.qtd_caixas_cheio,
+    dados.ticket_medio,
+    ROUND(dados.ticket_medio * 0.10, 2) AS perda_por_caixa,
+    ROUND(dados.qtd_caixas_cheio * dados.ticket_medio * 0.10,2) AS impacto_financeiro_estimado
+FROM (
+    SELECT
+        m.id_mercado,
+        m.nome_fantasia,
+        u.email,
+        pm.nome AS porte_mercado,
+		COUNT(k.id_caixa) AS qtd_caixas_cheio,
+        CASE
+            WHEN pm.nome = 'Grande' THEN 80.30
+            WHEN pm.nome = 'Pequeno' THEN 57.90
+            WHEN pm.nome = 'Médio' THEN 69.10
+            ELSE 0
+        END AS ticket_medio
+    FROM mercado AS m
+    JOIN usuario AS u
+        ON m.fk_usuario = u.id_usuario
+    JOIN porte_mercado AS pm
+        ON m.fk_porte_mercado = pm.id_porte
+    LEFT JOIN caixa AS c
+        ON c.fk_mercado = m.id_mercado
+    LEFT JOIN vw_kpi_caixa_cheio AS k
+        ON k.id_caixa = c.id_caixa
+        AND k.email = u.email
+    GROUP BY
+        m.id_mercado,
+        m.nome_fantasia,
+        u.email,
+        pm.nome
+) AS dados;
+    
 CREATE VIEW listarMinutosCheio24h AS
 
 SELECT
@@ -214,7 +257,7 @@ SELECT
         ORDER BY minutosFilaCheia DESC, caixa.id_caixa;
 ;
 
-select * from listarMinutosCheio24h
+select * from listarMinutosCheio24h;
 
 CREATE VIEW vw_kpi_minutos_cheio AS
 SELECT
