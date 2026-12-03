@@ -16,7 +16,7 @@ nome VARCHAR(45) NOT NULL
 
 CREATE TABLE mercado(
 id_mercado INT PRIMARY KEY AUTO_INCREMENT,
-cnpj CHAR(14) NOT NULL unique,
+cnpj CHAR(14) NOT NULL UNIQUE,
 razao_social VARCHAR(200) NOT NULL,
 nome_fantasia VARCHAR(100),
 fk_porte_mercado INT,
@@ -347,3 +347,10 @@ JOIN mercado m
 	ON m.id_mercado = c.fk_mercado
 GROUP BY c.id_caixa, c.fk_mercado, l.data_leitura
 ORDER BY l.data_leitura ASC;
+
+-- S
+CREATE VIEW alertas AS
+SELECT caixa.descricao, data_alerta AS 'data', SUM(duracao) AS 'duracao', caixa.fk_mercado AS 'mercado'
+FROM caixa 
+JOIN alerta ON fk_caixa = caixa.id_caixa 
+GROUP BY caixa.fk_mercado, caixa.descricao, data_alerta;
