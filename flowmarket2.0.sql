@@ -183,7 +183,7 @@ SELECT
 	c.id_caixa,
     u.email,
     COUNT(DISTINCT c.id_caixa, c.fk_mercado) AS total_caixas,
-    COALESCE(cc.qtd_caixas_cheias, 0) AS qtd_caixas_cheias,
+    COALESCE(cc.qtd_caixa_cheio, 0) AS qtd_caixa_cheio,
     c.descricao
 FROM usuario AS u
 LEFT JOIN mercado AS m
@@ -193,7 +193,7 @@ LEFT JOIN caixa AS c
 LEFT JOIN (
     SELECT
         m.fk_usuario,
-        COUNT(*) AS qtd_caixas_cheias
+        COUNT(*) AS qtd_caixa_cheio
     FROM (
         SELECT
             c.id_caixa,
@@ -223,7 +223,7 @@ LEFT JOIN (
     GROUP BY m.fk_usuario
 ) AS cc
     ON cc.fk_usuario = u.id_usuario
-GROUP BY u.id_usuario, u.email, cc.qtd_caixas_cheias;
+GROUP BY u.id_usuario, u.email, cc.qtd_caixa_cheio, c.descricao, c.id_caixa;
 
 
 -- kpi: impacto financeiro estimado - dashboard 24 horas
