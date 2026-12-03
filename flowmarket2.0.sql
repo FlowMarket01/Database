@@ -178,52 +178,63 @@ INSERT INTO leitura (fk_sensor, valor_leitura, data_leitura) VALUES
 
 
 CREATE OR REPLACE VIEW vw_kpi_caixa_cheio AS
-
-SELECT
-	c.id_caixa,
-    u.email,
-    COUNT(DISTINCT c.id_caixa, c.fk_mercado) AS total_caixas,
-    COALESCE(cc.qtd_caixa_cheio, 0) AS qtd_caixa_cheio,
-    c.descricao
-FROM usuario AS u
-LEFT JOIN mercado AS m
-    ON m.fk_usuario = u.id_usuario
-LEFT JOIN caixa AS c
-    ON c.fk_mercado = m.id_mercado
-LEFT JOIN (
+WITH caixas_cheias AS (
     SELECT
-        m.fk_usuario,
-        COUNT(*) AS qtd_caixa_cheio
-    FROM (
+        c.id_caixa,
+        c.fk_mercado,
+        1 AS indicador_cheia
+    FROM caixa AS c
+    JOIN sensor AS s
+        ON s.fk_caixa = c.id_caixa
+        AND s.fk_mercado = c.fk_mercado
+    JOIN LATERAL (
         SELECT
-            c.id_caixa,
-            c.fk_mercado
-        FROM caixa AS c
-        JOIN sensor AS s
-            ON c.id_caixa = s.fk_caixa
-            AND c.fk_mercado = s.fk_mercado
-        JOIN leitura AS l
-            ON l.fk_sensor = s.id_sensor
-        WHERE
-            l.data_leitura = (
-                SELECT MAX(l2.data_leitura)
-                FROM leitura AS l2
-                WHERE l2.fk_sensor = s.id_sensor
-            )
-            AND l.valor_leitura = 1
-            AND l.data_leitura >= NOW() - INTERVAL 24 HOUR
-        GROUP BY
-            c.id_caixa,
-            c.fk_mercado
-        HAVING
-            COUNT(DISTINCT s.fk_regiao_fila) = 3
-    ) AS caixas_cheias
+            l.data_leitura,
+            l.valor_leitura
+        FROM leitura AS l
+        WHERE l.fk_sensor = s.id_sensor
+        ORDER BY
+            l.data_leitura DESC,
+            l.id_leitura DESC
+        LIMIT 1
+    ) AS ultima ON TRUE
+    WHERE ultima.valor_leitura = 1
+      AND ultima.data_leitura >= NOW() - INTERVAL 24 HOUR
+    GROUP BY
+        c.id_caixa,
+        c.fk_mercado
+    HAVING COUNT(DISTINCT s.fk_regiao_fila) = 3
+),
+caixas_status AS (
+    SELECT
+        u.id_usuario,
+        u.email,
+        c.id_caixa,
+        c.fk_mercado,
+        c.descricao,
+        CASE
+            WHEN cc.indicador_cheia IS NULL THEN 0
+            ELSE 1
+        END AS caixa_cheia
+    FROM usuario AS u
     JOIN mercado AS m
-        ON caixas_cheias.fk_mercado = m.id_mercado
-    GROUP BY m.fk_usuario
-) AS cc
-    ON cc.fk_usuario = u.id_usuario
-GROUP BY u.id_usuario, u.email, cc.qtd_caixa_cheio, c.descricao, c.id_caixa;
+        ON m.fk_usuario = u.id_usuario
+    JOIN caixa AS c
+        ON c.fk_mercado = m.id_mercado
+    LEFT JOIN caixas_cheias AS cc
+        ON cc.id_caixa = c.id_caixa
+        AND cc.fk_mercado = c.fk_mercado
+)
+SELECT
+    id_usuario,
+    email,
+    id_caixa,
+    fk_mercado,
+    descricao,
+    caixa_cheia,
+    COUNT(*) OVER (PARTITION BY id_usuario) AS total_caixas,
+    SUM(caixa_cheia) OVER (PARTITION BY id_usuario) AS qtd_caixas_cheias
+FROM caixas_status;
 
 
 -- kpi: impacto financeiro estimado - dashboard 24 horas
