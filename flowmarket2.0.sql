@@ -316,3 +316,25 @@ select * from vw_kpi_minutos_cheio;
 
 
 
+CREATE VIEW vw_pico_ocupacao_caixa AS
+SELECT
+	m.fk_usuario AS fk_usuario,
+    c.id_caixa AS id_caixa,
+    c.fk_mercado AS fk_mercado,
+	c.descricao AS identificacao,
+	l.data_leitura AS inicio,
+	CASE
+		WHEN SUM(l.valor_leitura) = 3 THEN "Cheio"
+		WHEN SUM(l.valor_leitura) = 2 THEN "Moderado" 
+		WHEN SUM(l.valor_leitura) = 1 THEN "Leve"
+		ELSE "Vazio"
+	END AS nivel
+FROM leitura l
+JOIN sensor s
+	ON s.id_sensor = l.fk_sensor
+JOIN caixa c
+	ON s.fk_caixa = c.id_caixa
+JOIN mercado m
+	ON m.id_mercado = c.fk_mercado
+GROUP BY c.id_caixa, c.fk_mercado, l.data_leitura
+ORDER BY l.data_leitura ASC;
