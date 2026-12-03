@@ -349,8 +349,8 @@ JOIN mercado m
 GROUP BY c.id_caixa, c.fk_mercado, l.data_leitura
 ORDER BY l.data_leitura ASC;
 
--- S
-CREATE VIEW alertas AS;
+-- SELECT dos alertas
+CREATE OR REPLACE VIEW alertas AS
 SELECT caixa.descricao, data_alerta AS 'data', SUM(duracao) AS 'duracao', caixa.fk_mercado AS 'mercado'
 FROM caixa 
 JOIN alerta ON fk_caixa = caixa.id_caixa 
