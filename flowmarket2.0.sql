@@ -175,7 +175,7 @@ INSERT INTO leitura (fk_sensor, valor_leitura, data_leitura) VALUES
 
 
 -- kpi: quantidade de caixas cheios - dashboard 24 horas
-CREATE VIEW  vw_kpi_caixa_cheio AS
+CREATE OR REPLACE VIEW vw_kpi_caixa_cheio AS
 SELECT
 	c.id_caixa,
     c.descricao,
@@ -198,7 +198,8 @@ WHERE l.data_leitura = (
     ) AND l.valor_leitura = 1
 GROUP BY
 	c.id_caixa,
-	c.descricao
+	c.descricao,
+    u.email
 HAVING
 	COUNT(DISTINCT s.fk_regiao_fila) = 3;
     
