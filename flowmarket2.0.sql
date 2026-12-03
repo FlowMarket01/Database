@@ -350,10 +350,10 @@ GROUP BY c.id_caixa, c.fk_mercado, l.data_leitura
 ORDER BY l.data_leitura ASC;
 
 -- S
-CREATE VIEW alertas AS
+CREATE VIEW alertas AS;
 SELECT caixa.descricao, data_alerta AS 'data', SUM(duracao) AS 'duracao', caixa.fk_mercado AS 'mercado'
 FROM caixa 
 JOIN alerta ON fk_caixa = caixa.id_caixa 
 GROUP BY caixa.fk_mercado, caixa.descricao, data_alerta
-ORDER BY data_alerta DESC, SUM(duracao)
+ORDER BY data_alerta DESC, caixa.descricao, SUM(duracao)
 LIMIT 30;
