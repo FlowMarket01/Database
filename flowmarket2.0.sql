@@ -180,9 +180,11 @@ INSERT INTO leitura (fk_sensor, valor_leitura, data_leitura) VALUES
 CREATE OR REPLACE VIEW vw_kpi_caixa_cheio AS
 
 SELECT
+	c.id_caixa,
     u.email,
     COUNT(DISTINCT c.id_caixa, c.fk_mercado) AS total_caixas,
-    COALESCE(cc.qtd_caixas_cheias, 0) AS qtd_caixas_cheias
+    COALESCE(cc.qtd_caixas_cheias, 0) AS qtd_caixas_cheias,
+    c.descricao
 FROM usuario AS u
 LEFT JOIN mercado AS m
     ON m.fk_usuario = u.id_usuario
