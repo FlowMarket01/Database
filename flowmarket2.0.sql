@@ -410,7 +410,7 @@ SELECT caixa.descricao, DATE(data_alerta) AS 'data', SUM(duracao) AS 'duracao', 
 FROM caixa 
 JOIN alerta ON fk_caixa = caixa.id_caixa 
 GROUP BY caixa.fk_mercado, caixa.descricao, DATE(data_alerta)
-ORDER BY data_alerta DESC, caixa.descricao, SUM(duracao)
+ORDER BY DATE(data_alerta) DESC, caixa.descricao, SUM(duracao)
 LIMIT 30;
 
 select * from caixa where fk_mercado =1;
